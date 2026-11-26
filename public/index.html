@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Profile Card Generator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="page-header">
+      <div class="header-badge">POST /api/profile</div>
+      <h1>User Profile Card Generator</h1>
+      <p class="subtitle">
+        Submit profile details via an HTTP <code>POST</code> request. The Node.js backend validates,
+        normalizes, and formats your profile data before returning a structured card to the UI.
+      </p>
+    </header>
+
+    <main class="workspace-grid">
+      <section class="panel form-panel" aria-labelledby="form-heading">
+        <div class="panel-header">
+          <h2 id="form-heading">Profile Details</h2>
+          <button type="button" id="fill-sample-btn" class="btn btn-ghost btn-sm">
+            Fill Sample
+          </button>
+        </div>
+
+        <form id="profile-form" novalidate>
+          <div class="form-group">
+            <label for="name">
+              Full Name <span class="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              placeholder="e.g., Ada Lovelace"
+              maxlength="80"
+              required
+            />
+            <p class="field-error" id="error-name" role="alert"></p>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="role">Role / Title</label>
+              <input
+                type="text"
+                id="role"
+                name="role"
+                placeholder="e.g., Full-Stack Engineer"
+                maxlength="60"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="location">Location</label>
+              <input
+                type="text"
+                id="location"
+                name="location"
+                placeholder="e.g., London, UK"
+                maxlength="60"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="bio">
+                Bio <span class="required">*</span>
+              </label>
+              <span class="char-counter" id="bio-counter">0 / 400</span>
+            </div>
+            <textarea
+              id="bio"
+              name="bio"
+              rows="4"
+              maxlength="400"
+              placeholder="Tell others what you build, learn, or care about..."
+              required
+            ></textarea>
+            <p class="field-error" id="error-bio" role="alert"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="imageUrl">Profile Image URL</label>
+            <input
+              type="url"
+              id="imageUrl"
+              name="imageUrl"
+              placeholder="https://example.com/avatar.jpg (optional)"
+              maxlength="1000"
+            />
+            <p class="field-hint">
+              Leave blank to use a generated initials avatar, or provide an <code>http://</code> / <code>https://</code> image URL.
+            </p>
+            <p class="field-error" id="error-imageUrl" role="alert"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="tags">Skills / Interests</label>
+            <input
+              type="text"
+              id="tags"
+              name="tags"
+              placeholder="JavaScript, APIs, UI Design (comma-separated, max 6)"
+            />
+          </div>
+
+          <div class="form-group">
+            <span class="field-label">Card Accent Theme</span>
+            <div class="theme-picker" role="radiogroup" aria-label="Card Accent Theme">
+              <label class="theme-option">
+                <input type="radio" name="theme" value="indigo" checked />
+                <span class="theme-swatch" style="--swatch: #4f46e5"></span>
+                <span>Indigo</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="emerald" />
+                <span class="theme-swatch" style="--swatch: #059669"></span>
+                <span>Emerald</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="amber" />
+                <span class="theme-swatch" style="--swatch: #d97706"></span>
+                <span>Amber</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="rose" />
+                <span class="theme-swatch" style="--swatch: #e11d48"></span>
+                <span>Rose</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="slate" />
+                <span class="theme-swatch" style="--swatch: #334155"></span>
+                <span>Slate</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn btn-primary">
+              Generate Profile Card
+            </button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">
+              Reset
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel preview-panel" aria-labelledby="preview-heading">
+        <div class="panel-header">
+          <h2 id="preview-heading">Formatted Profile Card</h2>
+          <span id="http-badge" class="http-badge">Waiting for POST</span>
+        </div>
+
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">🪪</div>
+          <h3>No card generated yet</h3>
+          <p>
+            Fill out the form on the left and click <strong>Generate Profile Card</strong> to send a
+            <code>POST /api/profile</code> request and render the backend response.
+          </p>
+        </div>
+
+        <article id="profile-card" class="profile-card hidden" aria-live="polite">
+          <div class="card-banner" id="card-banner"></div>
+          <div class="card-body">
+            <div class="card-avatar-row">
+              <div class="avatar-frame" id="avatar-frame">
+                <img id="card-avatar-img" alt="" class="hidden" />
+                <span id="card-avatar-initials" class="avatar-initials"></span>
+              </div>
+              <div class="card-meta-pill" id="card-date"></div>
+            </div>
+
+            <div class="card-identity">
+              <h3 id="card-name"></h3>
+              <p class="card-handle-role">
+                <span id="card-handle"></span>
+                <span aria-hidden="true">·</span>
+                <span id="card-role"></span>
+              </p>
+              <p id="card-location" class="card-location hidden"></p>
+            </div>
+
+            <p id="card-bio" class="card-bio"></p>
+
+            <div id="card-tags" class="card-tags hidden"></div>
+
+            <div class="card-stats">
+              <div class="stat-item">
+                <span class="stat-value" id="stat-words">0</span>
+                <span class="stat-label">Words</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="stat-chars">0</span>
+                <span class="stat-label">Characters</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="stat-tags">0</span>
+                <span class="stat-label">Skills</span>
+              </div>
+            </div>
+
+            <div class="card-footer-actions">
+              <button type="button" id="copy-json-btn" class="btn btn-ghost btn-sm">
+                Copy Card JSON
+              </button>
+              <button type="button" id="copy-html-btn" class="btn btn-ghost btn-sm">
+                Copy HTML Snippet
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <details class="inspector" id="response-inspector">
+          <summary>Backend POST Response Inspector</summary>
+          <pre id="response-json">Submit the form to inspect the JSON returned by POST /api/profile.</pre>
+        </details>
+
+        <div id="history-section" class="history-section hidden">
+          <div class="history-header">
+            <h3>Recent Session Cards</h3>
+            <span id="history-count" class="history-count">0</span>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

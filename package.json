@@ -1,0 +1,17 @@
+{
+  "name": "user-profile-card-generator",
+  "version": "1.0.0",
+  "description": "Form-based application that sends user profile details via POST requests to a backend and renders a formatted profile card on the frontend.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "profile-card",
+    "post-request",
+    "node",
+    "fullstack"
+  ],
+  "license": "MIT"
+}
